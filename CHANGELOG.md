@@ -20,6 +20,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   full dataset is checked with the new `DatasetConfig.is_default()`, so a
   `DatasetConfig()` without filters is accepted as full dataset too (#10).
 - `subset` raises `ValueError` for a config without filters (#10).
+- `database.download(url, file)` writes to a file and returns it,
+  `database.extract(archive, out)` takes the file (#11).
 
 ### Removed
 
@@ -36,6 +38,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `DatasetConfig` rejects sets that mix valid and invalid values, and numbers
   of players outside 2 to 6; `dsx -n` checks the range too (#9).
 - `DatasetConfig.query()` treats empty sets as no filter (#10).
+- `dsx download-db` refuses archive members outside the target directory,
+  links pointing outside of it and special files, sets a timeout, streams the
+  download to a temporary file instead of memory, shows a progress bar and
+  exits with an error message on failures (#11).
 
 ## [1.0.1] - 2025-12-10
 

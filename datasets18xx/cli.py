@@ -6,10 +6,13 @@ Module implements a command-line interface for dataset access, manipulation and
 handling.
 """
 import json
+import tarfile
+import tempfile
 
 from pathlib import Path
 
 import click
+import requests
 import transcripts18xx as trx
 
 from .io import io, database
@@ -183,10 +186,18 @@ def download_db(out):
     """Download the database to the local disk."""
     out_dir = out if out is not None else database.database()
     url = database.create_url()
-    click.echo(f'Downloading {url}')
-    request = database.download(url)
-    click.echo(f'Extracting database to {io.unix_path(out_dir)}')
-    database.extract(request, out_dir)
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            click.echo(f'Downloading {url}')
+            archive = database.download(
+                url, Path(tmp).joinpath('database.tar.gz')
+            )
+            click.echo(f'Extracting database to {io.unix_path(out_dir)}')
+            database.extract(archive, out_dir)
+        except requests.RequestException as exc:
+            raise click.ClickException(f'Download failed: {exc}') from exc
+        except tarfile.TarError as exc:
+            raise click.ClickException(f'Extraction failed: {exc}') from exc
     click.echo('All done, Captain!')
 
 
