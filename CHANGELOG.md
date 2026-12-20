@@ -16,6 +16,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `dsx download-db` no longer crashes with a `TypeError`; added option
+  `-o/--out` to choose the target directory (#5).
+
 ## [1.0.1] - 2025-12-10
 
 ### Fixed

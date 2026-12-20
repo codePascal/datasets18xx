@@ -172,14 +172,21 @@ def load(game, num_players, game_ending, game_id):
 
 
 @app.command()
-def download_db(out_dir: Path):
+@click.option(
+    '-o', '--out',
+    type=click.Path(file_okay=False, path_type=Path),
+    default=None,
+    help='Target directory, defaults to $DATABASE or ~/.database18xx'
+)
+def download_db(out):
     """Download the database to the local disk."""
+    out_dir = out if out is not None else database.database()
     url = database.create_url()
-    print(f'Downloading {url}')
+    click.echo(f'Downloading {url}')
     request = database.download(url)
-    print(f'Extracting database to {io.unix_path(out_dir)}')
-    database.extract(request, database.database())
-    print('All done, Captain!')
+    click.echo(f'Extracting database to {io.unix_path(out_dir)}')
+    database.extract(request, out_dir)
+    click.echo('All done, Captain!')
 
 
 if __name__ == '__main__':

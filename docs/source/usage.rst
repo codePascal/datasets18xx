@@ -36,6 +36,10 @@ database path or the exported one::
 
     $ dsx download-db
 
+To extract it to another directory, pass ``--out``::
+
+    $ dsx download-db --out <path/to/the/database>
+
 Thanks to the extraction principle, downloading the database again will not
 override existing files but only updates changes and adds new files.
 Hence, the database can be updated without losing any processed data.
