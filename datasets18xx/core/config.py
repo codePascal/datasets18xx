@@ -13,6 +13,14 @@ from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
 
+PLAYERS = range(2, 7)
+"""Supported numbers of players in a game."""
+
+
+def _is_int(value) -> bool:
+    # Booleans are ints in Python, but no valid number of players.
+    return isinstance(value, int) and not isinstance(value, bool)
+
 
 class GameEnding(enum.IntEnum):
     """GameEnding
@@ -52,26 +60,33 @@ class DatasetConfig:
     Attributes:
         num_players: Set of number of players in a game to include as int.
         game_ending: Set of game endings to include, see GameEnding.
+
+    Raises:
+        TypeError: If a filter is not a set or holds elements of the wrong
+            type.
+        ValueError: If a number of players is not between 2 and 6.
     """
     num_players: set = None
     game_ending: set = None
 
     def __post_init__(self):
-        if not self.num_players:
-            pass
-        else:
+        if self.num_players:
             if not isinstance(self.num_players, set):
-                raise AttributeError('Number of players must be set of ints')
-            if not any(isinstance(p, int) for p in self.num_players):
-                raise ValueError('Player number must be of type integer')
+                raise TypeError('Number of players must be a set of ints')
+            if not all(_is_int(p) for p in self.num_players):
+                raise TypeError('Number of players must be of type integer')
+            invalid = sorted(p for p in self.num_players if p not in PLAYERS)
+            if invalid:
+                raise ValueError(
+                    f'Number of players must be between {PLAYERS.start} and '
+                    f'{PLAYERS.stop - 1}, got {invalid}'
+                )
 
-        if not self.game_ending:
-            pass
-        else:
+        if self.game_ending:
             if not isinstance(self.game_ending, set):
-                raise AttributeError('Game endings must be a set of GameEnding')
-            if not any(isinstance(e, GameEnding) for e in self.game_ending):
-                raise ValueError('Game ending must be of type GameEnding')
+                raise TypeError('Game endings must be a set of GameEnding')
+            if not all(isinstance(e, GameEnding) for e in self.game_ending):
+                raise TypeError('Game ending must be of type GameEnding')
 
     @staticmethod
     def from_db(dir_name: str) -> "DatasetConfig":
@@ -83,7 +98,7 @@ class DatasetConfig:
         Returns:
             Corresponding dataset config.
         """
-        np = [i for i in range(2, 7) if re.search(rf'{i}p', dir_name)]
+        np = [i for i in PLAYERS if re.search(rf'{i}p', dir_name)]
         ge = [e for e in GameEnding if re.search(rf'{e.name}', dir_name)]
         return DatasetConfig.from_cli(tuple(np), tuple(ge))
 

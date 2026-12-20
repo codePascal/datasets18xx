@@ -22,18 +22,45 @@ class TestGameEnding(unittest.TestCase):
 class TestDatasetConfig(unittest.TestCase):
 
     def test_init_wrong_num_player(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             config.DatasetConfig(num_players={"1"})
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(TypeError):
             # noinspection PyTypeChecker
             config.DatasetConfig(num_players=[1])
 
+    def test_init_mixed_num_player(self):
+        with self.assertRaises(TypeError):
+            config.DatasetConfig(num_players={3, "a"})
+        with self.assertRaises(TypeError):
+            config.DatasetConfig(num_players={3, 4.0})
+        with self.assertRaises(TypeError):
+            config.DatasetConfig(num_players={True})
+
+    def test_init_num_player_out_of_range(self):
+        for players in ({1}, {7}, {0}, {-3}, {3, 7}):
+            with self.subTest(players=players):
+                with self.assertRaises(ValueError) as e:
+                    config.DatasetConfig(num_players=players)
+                self.assertIn('between 2 and 6', str(e.exception))
+
+    def test_init_valid_num_player(self):
+        conf = config.DatasetConfig(num_players={2, 3, 4, 5, 6})
+        self.assertEqual({2, 3, 4, 5, 6}, conf.num_players)
+
     def test_init_wrong_game_ending(self):
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(TypeError):
             # noinspection PyTypeChecker
             config.DatasetConfig(game_ending=[config.GameEnding.BankBroke])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             config.DatasetConfig(game_ending={1})
+
+    def test_init_mixed_game_ending(self):
+        with self.assertRaises(TypeError):
+            config.DatasetConfig(
+                game_ending={config.GameEnding.BankBroke, 'BankBroke'}
+            )
+        with self.assertRaises(TypeError):
+            config.DatasetConfig(game_ending={config.GameEnding.BankBroke, 1})
 
     def test_suffix(self):
         conf = config.DatasetConfig(

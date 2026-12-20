@@ -14,6 +14,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `make` without `--force` also parses transcripts that are not part of the
   context yet, e.g. new records after `dsx download-db` (#6).
+- `DatasetConfig` raises `TypeError` instead of `AttributeError` or
+  `ValueError` for filters of the wrong type (#9).
 
 ### Removed
 
@@ -27,6 +29,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   instance instead of the class, which raised a `TypeError` (#7).
 - Filtering the context with a config without filters returns all
   transcripts instead of raising a `ValueError` (#8).
+- `DatasetConfig` rejects sets that mix valid and invalid values, and numbers
+  of players outside 2 to 6; `dsx -n` checks the range too (#9).
 
 ## [1.0.1] - 2025-12-10
 

@@ -14,6 +14,7 @@ import transcripts18xx as trx
 
 from .io import io, database
 from . import pipeline
+from .core.config import PLAYERS
 
 
 @click.group()
@@ -31,9 +32,9 @@ def app():
 @click.option(
     '-n', '--num_players',
     multiple=True,
-    type=int,
+    type=click.IntRange(PLAYERS.start, PLAYERS.stop - 1),
     default=None,
-    help='Number(s) of players (e.g., -n 3 -4), defaults to None'
+    help='Number(s) of players (e.g., -n 3 -n 4), defaults to None'
 )
 @click.option(
     '-e', '--game_ending',
@@ -71,9 +72,9 @@ def make(game, num_players, game_ending, force):
 @click.option(
     '-n', '--num_players',
     multiple=True,
-    type=int,
+    type=click.IntRange(PLAYERS.start, PLAYERS.stop - 1),
     default=None,
-    help='Number(s) of players (e.g., -n 3 -4), defaults to None'
+    help='Number(s) of players (e.g., -n 3 -n 4), defaults to None'
 )
 @click.option(
     '-e', '--game_ending',
@@ -105,9 +106,9 @@ def inspect(game, num_players, game_ending):
 @click.option(
     '-n', '--num_players',
     multiple=True,
-    type=int,
+    type=click.IntRange(PLAYERS.start, PLAYERS.stop - 1),
     default=None,
-    help='Number(s) of players (e.g., -n 3 -4), defaults to None'
+    help='Number(s) of players (e.g., -n 3 -n 4), defaults to None'
 )
 @click.option(
     '-e', '--game_ending',
@@ -139,9 +140,9 @@ def subset(game, num_players, game_ending):
 @click.option(
     '-n', '--num_players',
     multiple=True,
-    type=int,
+    type=click.IntRange(PLAYERS.start, PLAYERS.stop - 1),
     default=None,
-    help='Number(s) of players (e.g., -n 3 -4), defaults to None'
+    help='Number(s) of players (e.g., -n 3 -n 4), defaults to None'
 )
 @click.option(
     '-e', '--game_ending',
