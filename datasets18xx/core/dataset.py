@@ -98,22 +98,40 @@ class Dataset18xx:
     def make(self, force: bool = False) -> pd.DataFrame:
         """Invokes the transcript parser on the raw transcripts.
 
+        The dataset context is updated with the results afterwards.
+
         Args:
             force: Enforce parsing of valid transcripts without errors such as
                 failed verification, missing game finish. Otherwise, only
-                transcripts with noted failures will be parsed.
+                transcripts with noted failures and transcripts that are not
+                part of the context yet will be parsed.
 
         Returns:
             The parsed dataset context.
         """
-        if not force and self._context_path.exists():
-            file_list = self._ctx_manager.failed_transcripts()
-        else:
+        rebuild = force or not self._context_path.exists()
+        if rebuild:
             file_list = self._raw
+        else:
+            file_list = self._outdated_transcripts()
         runner = pooling.PoolRunner(self._invoke_parser, file_list)
         runner.run()
-        self._create_context()
+        if rebuild:
+            context = context_manager.create_context(self._raw)
+            self._ctx_manager.add_context(context)
+        elif file_list:
+            context = context_manager.create_context(file_list)
+            self._ctx_manager.update_context(context)
         return self._ctx_manager.get_context()
+
+    def _outdated_transcripts(self) -> list[Path]:
+        # Transcripts that failed or are not part of the context yet.
+        known = self._ctx_manager.transcripts()
+        failed = {io.serialize(f) for f in self._ctx_manager.failed_transcripts()}
+        return [
+            f for f in self._raw
+            if io.serialize(f) not in known or io.serialize(f) in failed
+        ]
 
     def context(self, valid_only: bool = False) -> pd.DataFrame:
         """Get the transcript context.

@@ -36,6 +36,10 @@ database path or the exported one::
 
     $ dsx download-db
 
+To extract it to another directory, pass ``--out``::
+
+    $ dsx download-db --out <path/to/the/database>
+
 Thanks to the extraction principle, downloading the database again will not
 override existing files but only updates changes and adds new files.
 Hence, the database can be updated without losing any processed data.
@@ -89,9 +93,10 @@ Each row depicts the context of one transcript
 Re-generating a dataset
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-Running the above command again, will only parse transcripts again that
-either failed or could not be parsed during the last generation (see ``debug``
-in the metadata).
+Running the above command again will only parse transcripts that either
+failed or could not be parsed during the last generation (see ``debug`` in the
+metadata), and transcripts that are new to the dataset, e.g. after updating the
+database. The context is updated with the new results.
 
 Since the parser is under active development, updating the database with
 the latest parser is required.

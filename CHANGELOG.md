@@ -12,9 +12,21 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- `make` without `--force` also parses transcripts that are not part of the
+  context yet, e.g. new records after `dsx download-db` (#6).
+
 ### Removed
 
 ### Fixed
+
+- `dsx download-db` no longer crashes with a `TypeError`; added option
+  `-o/--out` to choose the target directory (#5).
+- `make` now updates `context.csv` with the results of re-parsed transcripts,
+  so `inspect`, `subset` and `load` no longer use stale results (#6).
+- `make_dataset` called without a config now uses a `DefaultDatasetConfig`
+  instance instead of the class, which raised a `TypeError` (#7).
+- Filtering the context with a config without filters returns all
+  transcripts instead of raising a `ValueError` (#8).
 
 ## [1.0.1] - 2025-12-10
 
