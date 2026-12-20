@@ -42,6 +42,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   links pointing outside of it and special files, sets a timeout, streams the
   download to a temporary file instead of memory, shows a progress bar and
   exits with an error message on failures (#11).
+- `io.serialize` no longer runs plain strings through `Path`, which turned
+  `''` into `'.'`, collapsed `//` and dropped trailing slashes, also in the
+  `unprocessed_lines` of the context (#12).
 
 ## [1.0.1] - 2025-12-10
 

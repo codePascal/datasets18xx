@@ -84,14 +84,12 @@ class ContextManager:
         # Get the parsing errors and their transcripts for debug purposes.
         errors = self._df[self._df.parse_result != 'SUCCESS']
         grouped = errors.groupby('parse_result')['raw'].apply(list).to_dict()
-        result = {k: io.serialize(v) for k, v in grouped.items()}
-        return result
+        return {k: [io.unix_path(f) for f in v] for k, v in grouped.items()}
 
     def _verification_failed(self) -> list[str]:
         # Get the verification errors and transcripts for debug purposes.
         file_list = self._df[self._df.verification_result == False].raw.tolist()
-        result = io.serialize(file_list)
-        return result
+        return [io.unix_path(f) for f in file_list]
 
     def add_context(self, df: pd.DataFrame) -> None:
         """Add a dataset context to the manager.
