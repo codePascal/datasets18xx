@@ -196,9 +196,13 @@ class ContextManager:
                 endings.
 
         Returns:
-            List of raw transcripts matching the filter.
+            List of raw transcripts matching the filter, all transcripts if
+            the config has no filters.
         """
-        subset = self._df.query(conf.query())
+        if self._df.empty:
+            return []
+        query = conf.query()
+        subset = self._df.query(query) if query else self._df
         if subset.empty:
             return []
         return [Path(f) for f in subset.raw.tolist()]

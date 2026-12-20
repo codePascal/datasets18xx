@@ -25,6 +25,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   so `inspect`, `subset` and `load` no longer use stale results (#6).
 - `make_dataset` called without a config now uses a `DefaultDatasetConfig`
   instance instead of the class, which raised a `TypeError` (#7).
+- Filtering the context with a config without filters returns all
+  transcripts instead of raising a `ValueError` (#8).
 
 ## [1.0.1] - 2025-12-10
 
