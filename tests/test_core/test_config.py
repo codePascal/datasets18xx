@@ -87,6 +87,33 @@ class TestDatasetConfig(unittest.TestCase):
         )
         self.assertEqual('BankBroke_PlayerGoesBankrupt', conf.suffix())
 
+    def test_is_default(self):
+        self.assertTrue(config.DefaultDatasetConfig().is_default())
+        self.assertTrue(config.DatasetConfig().is_default())
+        self.assertTrue(
+            config.DatasetConfig(num_players=set(), game_ending=set())
+            .is_default()
+        )
+        self.assertFalse(config.DatasetConfig(num_players={3}).is_default())
+        self.assertFalse(
+            config.DatasetConfig(game_ending={config.GameEnding.BankBroke})
+            .is_default()
+        )
+
+    def test_default_config_takes_no_arguments(self):
+        with self.assertRaises(TypeError):
+            # noinspection PyArgumentList
+            config.DefaultDatasetConfig(num_players={3})
+        with self.assertRaises(TypeError):
+            # noinspection PyArgumentList
+            config.DefaultDatasetConfig(None, {config.GameEnding.BankBroke})
+
+    def test_query_without_filters(self):
+        self.assertEqual('', config.DefaultDatasetConfig().query())
+        self.assertEqual(
+            '', config.DatasetConfig(num_players=set()).query()
+        )
+
     def test_suffix_default(self):
         self.assertEqual(str(), config.DefaultDatasetConfig().suffix())
 

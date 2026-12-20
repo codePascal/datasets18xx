@@ -170,9 +170,16 @@ class Dataset18xx:
 
         Returns:
             The new dataset instance.
+
+        Raises:
+            AttributeError: If this dataset is not the full dataset.
+            ValueError: If the config of the subset has no filters.
+            FileExistsError: If the subset already exists.
         """
-        if not isinstance(self.conf, config.DefaultDatasetConfig):
+        if not self.conf.is_default():
             raise AttributeError('Can only filter default dataset')
+        if conf.is_default():
+            raise ValueError('Subset config needs at least one filter')
         self._create_context()
         raw_transcripts = self._ctx_manager.filter_context(conf)
         target = local.create_root(self.db, self.game.game(), conf.suffix())

@@ -9,7 +9,7 @@ import logging
 import enum
 import re
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
 
@@ -122,9 +122,19 @@ class DatasetConfig:
             game_ending = set(ge)
         else:
             game_ending = None
-        if num_players is None and game_ending is None:
+        conf = DatasetConfig(num_players=num_players, game_ending=game_ending)
+        if conf.is_default():
             return DefaultDatasetConfig()
-        return DatasetConfig(num_players=num_players, game_ending=game_ending)
+        return conf
+
+    def is_default(self) -> bool:
+        """Check whether the config has no filters, i.e. describes the full
+        dataset.
+
+        Returns:
+            True if neither number of players nor game endings are filtered.
+        """
+        return not self.num_players and not self.game_ending
 
     def suffix(self) -> str:
         """Create the suffix for the dataset name based on the config.
@@ -153,11 +163,11 @@ class DatasetConfig:
             The query to search for num_players and game_ending in context.
         """
         queries = []
-        if self.num_players is not None:
+        if self.num_players:
             player_search = list(self.num_players)
             player_query = f'num_players in {player_search}'
             queries.append(player_query)
-        if self.game_ending is not None:
+        if self.game_ending:
             ending_search = [ending.name for ending in self.game_ending]
             ending_query = f'game_ending in {ending_search}'
             queries.append(ending_query)
@@ -168,7 +178,8 @@ class DatasetConfig:
 class DefaultDatasetConfig(DatasetConfig):
     """DefaultDatasetConfig
 
-    Dataclass implements the default config for the full dataset.
+    Dataclass implements the default config for the full dataset, i.e. without
+    any filters. It takes no arguments.
     """
-    num_players = None
-    game_ending = None
+    num_players: set = field(default=None, init=False)
+    game_ending: set = field(default=None, init=False)
