@@ -93,9 +93,10 @@ Each row depicts the context of one transcript
 Re-generating a dataset
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-Running the above command again, will only parse transcripts again that
-either failed or could not be parsed during the last generation (see ``debug``
-in the metadata).
+Running the above command again will only parse transcripts that either
+failed or could not be parsed during the last generation (see ``debug`` in the
+metadata), and transcripts that are new to the dataset, e.g. after updating the
+database. The context is updated with the new results.
 
 Since the parser is under active development, updating the database with
 the latest parser is required.

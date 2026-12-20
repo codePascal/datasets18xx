@@ -104,6 +104,37 @@ class ContextManager:
         self._df = df
         self._df.to_csv(self._context_path, index=False)
 
+    def update_context(self, df: pd.DataFrame) -> None:
+        """Update the dataset context with the contexts of some transcripts.
+
+        Rows of transcripts already in the context are replaced, rows of new
+        transcripts are added. The context is sorted by raw transcript path.
+
+        Note: The context will be saved immediately.
+
+        Args:
+            df: The contexts of the re-parsed or new transcripts.
+        """
+        if df.empty:
+            return
+        if self._df.empty:
+            self.add_context(df.reset_index(drop=True))
+            return
+        kept = self._df[~self._df.raw.isin(df.raw)]
+        merged = pd.concat([kept, df], ignore_index=True)
+        merged = merged.sort_values('raw', ignore_index=True)
+        self.add_context(merged)
+
+    def transcripts(self) -> set[str]:
+        """Get the raw transcripts that are part of the context.
+
+        Returns:
+            The raw transcript paths as stored in the context.
+        """
+        if self._df.empty:
+            return set()
+        return set(self._df.raw.tolist())
+
     def get_context(self) -> pd.DataFrame:
         """Get the dataset context.
 
