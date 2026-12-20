@@ -4,8 +4,6 @@
 
 Module implements entry points for the dataset package.
 """
-from pathlib import Path
-
 import transcripts18xx as trx
 
 from .core.config import GameEnding, DatasetConfig, DefaultDatasetConfig
@@ -30,14 +28,16 @@ def make_config(num_players: tuple[int] = None,
 
 
 def make_dataset(game: trx.Games = trx.Games.G1830,
-                 conf: DatasetConfig = DefaultDatasetConfig) -> Dataset18xx:
+                 conf: DatasetConfig | None = None) -> Dataset18xx:
     """Create a dataset object.
 
     Args:
         game: The game to load the dataset.
-        conf: The dataset config.
+        conf: The dataset config, defaults to `DefaultDatasetConfig()`.
 
     Returns:
         Dataset instance for game with given database and config.
     """
+    if conf is None:
+        conf = DefaultDatasetConfig()
     return Dataset18xx(database(), game, conf)
