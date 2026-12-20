@@ -22,6 +22,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `subset` raises `ValueError` for a config without filters (#10).
 - `database.download(url, file)` writes to a file and returns it,
   `database.extract(archive, out)` takes the file (#11).
+- Worker processes start with the `forkserver` method (`spawn` on Windows)
+  instead of `fork`. Scripts calling `make`, `inspect` or `subset` must guard
+  their entry point with `if __name__ == '__main__':` (#13).
 
 ### Removed
 
@@ -45,6 +48,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `io.serialize` no longer runs plain strings through `Path`, which turned
   `''` into `'.'`, collapsed `//` and dropped trailing slashes, also in the
   `unprocessed_lines` of the context (#12).
+- Parsing no longer fails on machines with a single CPU, worker processes are
+  stopped when parsing raises, and only the transcript path and game are sent
+  to the workers instead of the whole dataset object (#13).
 
 ## [1.0.1] - 2025-12-10
 

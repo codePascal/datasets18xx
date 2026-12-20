@@ -5,6 +5,7 @@
 Module implements the handling of a 18xx dataset with raw transcript and
 processed result paths.
 """
+import functools
 import logging
 import os
 
@@ -19,6 +20,12 @@ from ..utils import pooling
 from . import config, context_manager
 
 logger = logging.getLogger(__name__)
+
+
+def _parse_transcript(file: Path, game: trx.Games) -> None:
+    # Invoke the parser on a transcript. Module-level, so that only the
+    # file and the game are sent to the worker processes.
+    trx.TranscriptParser(file, game.select()).parse()
 
 
 class Dataset18xx:
@@ -73,10 +80,6 @@ class Dataset18xx:
             raise IOError(f'Dataset does not exist: {root}')
         return root
 
-    def _invoke_parser(self, file: Path) -> None:
-        # Invoke the parser in a thread-safe manner.
-        trx.TranscriptParser(file, self.game.select()).parse()
-
     def _create_context(self) -> None:
         # Create the context if it does not exist.
         if not self._context_path.exists():
@@ -114,7 +117,8 @@ class Dataset18xx:
             file_list = self._raw
         else:
             file_list = self._outdated_transcripts()
-        runner = pooling.PoolRunner(self._invoke_parser, file_list)
+        parse = functools.partial(_parse_transcript, game=self.game)
+        runner = pooling.PoolRunner(parse, file_list)
         runner.run()
         if rebuild:
             context = context_manager.create_context(self._raw)
