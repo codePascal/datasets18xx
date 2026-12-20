@@ -51,6 +51,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Parsing no longer fails on machines with a single CPU, worker processes are
   stopped when parsing raises, and only the transcript path and game are sent
   to the workers instead of the whole dataset object (#13).
+- `Dataset18xx.from_db` finds the game by matching the dataset folder name
+  against the known games, so game names that are not 4 characters long work;
+  an unknown game raises a `ValueError` naming the folder (#14).
 
 ## [1.0.1] - 2025-12-10
 

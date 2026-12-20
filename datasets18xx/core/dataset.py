@@ -28,6 +28,20 @@ def _parse_transcript(file: Path, game: trx.Games) -> None:
     trx.TranscriptParser(file, game.select()).parse()
 
 
+def _split_root_name(name: str) -> tuple[trx.Games, str]:
+    # Split a dataset root name into game and config suffix, the inverse of
+    # local.create_root, e.g. `1830_3p4p_BankBroke` or `18Chesapeake`.
+    matches = [
+        g for g in trx.Games
+        if name == g.game() or name.startswith(g.game() + '_')
+    ]
+    if not matches:
+        raise ValueError(f'Unknown game in dataset name: {name}')
+    # Prefer the longest game name, should one game name prefix another.
+    game = max(matches, key=lambda g: len(g.game()))
+    return game, name[len(game.game()) + 1:]
+
+
 class Dataset18xx:
     """Dataset18xx
 
@@ -67,11 +81,13 @@ class Dataset18xx:
 
         Returns:
             The corresponding dataset.
+
+        Raises:
+            ValueError: If the root name does not start with a known game.
         """
-        db = root.parent
-        game = trx.Games.argparse(f'G{root.stem[:4]}')
-        conf = config.DatasetConfig.from_db(root.stem)
-        return Dataset18xx(db, game, conf)
+        game, suffix = _split_root_name(root.name)
+        conf = config.DatasetConfig.from_db(suffix)
+        return Dataset18xx(root.parent, game, conf)
 
     def _create_root(self) -> Path:
         # Create the root of the dataset.
