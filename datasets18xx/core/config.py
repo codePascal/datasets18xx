@@ -139,6 +139,9 @@ class DatasetConfig:
     def suffix(self) -> str:
         """Create the suffix for the dataset name based on the config.
 
+        Players are sorted ascending, game endings by their value in
+        `GameEnding`, so equal configs always map to the same name.
+
         Returns:
             The suffix, i.e. number of players and game endings. E.g,
             `4p_BankBroke` or `3p4p_BankBroke_PlayerGoesBankrupt`.
@@ -149,7 +152,7 @@ class DatasetConfig:
             player_str = ''.join(f'{i}p' for i in sorted(self.num_players))
             path = player_str
         if self.game_ending:
-            end_str = '_'.join(mem.name for mem in self.game_ending)
+            end_str = '_'.join(mem.name for mem in sorted(self.game_ending))
             if path:
                 path += '_' + end_str
             else:

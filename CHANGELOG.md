@@ -54,6 +54,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Dataset18xx.from_db` finds the game by matching the dataset folder name
   against the known games, so game names that are not 4 characters long work;
   an unknown game raises a `ValueError` naming the folder (#14).
+- Game endings in dataset folder names are sorted by their `GameEnding`
+  value instead of relying on set iteration order. Existing names stay the
+  same (#15).
 
 ## [1.0.1] - 2025-12-10
 

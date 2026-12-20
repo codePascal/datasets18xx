@@ -114,6 +114,27 @@ class TestDatasetConfig(unittest.TestCase):
             '', config.DatasetConfig(num_players=set()).query()
         )
 
+    def test_suffix_order_is_fixed(self):
+        class ReversedSet(set):
+            # A set that iterates in reverse order of the enum values.
+            def __iter__(self):
+                return iter(sorted(super().__iter__(), reverse=True))
+
+        endings = ReversedSet(config.GameEnding)
+        conf = config.DatasetConfig(num_players=ReversedSet({5, 2}),
+                                    game_ending=endings)
+        self.assertEqual(
+            '2p5p_NotFinished_BankBroke_PlayerGoesBankrupt_GameEndedManually',
+            conf.suffix()
+        )
+
+    def test_suffix_unchanged_for_existing_names(self):
+        # Sorting by value keeps the names datasets were created with.
+        conf = config.DatasetConfig(game_ending={
+            config.GameEnding.BankBroke, config.GameEnding.NotFinished
+        })
+        self.assertEqual('NotFinished_BankBroke', conf.suffix())
+
     def test_suffix_default(self):
         self.assertEqual(str(), config.DefaultDatasetConfig().suffix())
 
