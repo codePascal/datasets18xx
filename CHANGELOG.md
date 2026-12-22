@@ -24,6 +24,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   inspects a dataset. GitHub Actions are pinned to full commit SHAs (#29).
 - Code quality: the remaining pylint messages are resolved or explicitly
   justified.
+- README and installation docs: install URLs in the standard form
+  (`git+https://github.com/...`), which also works with pip, a pip install
+  command, the supported Python version, `make_dataset` in the example
+  instead of `Dataset18xx` without database, and the default database path
+  `~/.database18xx` in the example output (#17).
 - `make` without `--force` also parses transcripts that are not part of the
   context yet, e.g. new records after `dsx download-db` (#6).
 

@@ -22,17 +22,27 @@ Installation
 Python library can be installed with `poetry`. Run the following command:
 
 ```shell
-poetry add git+ssh://git@github.com:codePascal/datasets18xx.git
+poetry add git+https://github.com/codePascal/datasets18xx.git
 ```
 
-Or use https instead of ssh:
+Or use ssh instead of https:
 
 ```shell
-poetry add git+https://git@github.com:codePascal/datasets18xx.git
+poetry add git+ssh://git@github.com/codePascal/datasets18xx.git
 ```
 
 See the [poetry documentation](https://python-poetry.org/docs/cli/#add) for more
 information.
+
+It can also be installed with `pip`:
+
+```shell
+pip install git+https://github.com/codePascal/datasets18xx.git
+```
+
+Python 3.11 or newer is required. The transcript parser
+[transcripts18xx](https://github.com/codePascal/transcripts18xx) is installed as
+a dependency.
 
 Database and datasets usage
 ---------------------------
@@ -64,8 +74,12 @@ of the base dataset or access parsed records.
 >>> import datasets18xx as dsx
 >>> game_type = trx.Games.G1830
 >>> conf = dsx.DefaultDatasetConfig()
->>> ds = dsx.Dataset18xx(game_type, conf)
+>>> ds = dsx.make_dataset(game_type, conf)
 ```
+
+`make_dataset` uses the database at `$DATABASE` or `~/.database18xx`. To use
+another location, pass it directly:
+`dsx.Dataset18xx(Path('path/to/database'), game_type, conf)`.
 
 The configuration allows to fine tune the dataset into number of players or
 how the game ended.
@@ -147,17 +161,17 @@ Below an example of such a metadata file content is shown:
     ],
     "parse_errors": {
       "No players found": [
-        "~/.datasets18xx/1830/1830_179295/1830_179295.txt",
-        "~/.datasets18xx/1830/1830_179462/1830_179462.txt"
+        "~/.database18xx/1830/1830_179295/1830_179295.txt",
+        "~/.database18xx/1830/1830_179462/1830_179462.txt"
       ],
       "Player not found: player5": [
-        "~/.datasets18xx/1830/1830_179489/1830_179489.txt"
+        "~/.database18xx/1830/1830_179489/1830_179489.txt"
       ]
     },
     "verify_errors": [
-      "~/.datasets18xx/1830/1830_179190/1830_179190.txt",
-      "~/.datasets18xx/1830/1830_179212/1830_179212.txt",
-      "~/.datasets18xx/1830/1830_179455/1830_179455.txt"
+      "~/.database18xx/1830/1830_179190/1830_179190.txt",
+      "~/.database18xx/1830/1830_179212/1830_179212.txt",
+      "~/.database18xx/1830/1830_179455/1830_179455.txt"
     ]
   }
 }
