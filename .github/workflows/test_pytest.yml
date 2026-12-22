@@ -1,29 +1,92 @@
-# This workflow will install Python dependencies, run tests with a single version of Python
+# Runs tests, linting and a package install check.
 # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python
+#
+# The job names are required status checks of the ruleset protecting main.
+# Rename them only together with the ruleset.
 
 name: Test Python Package
 
-on: ["push"]
+on:
+  push:
+  pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  build:
-
+  test:
+    name: test (python ${{ matrix.python-version }}, pandas ${{ matrix.pandas }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+        # "locked" uses the versions pinned in requirements.txt.
+        pandas: ["locked", "3"]
 
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up Python 3.11
-      uses: actions/setup-python@v3
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
       with:
-        python-version: "3.11"
+        python-version: ${{ matrix.python-version }}
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
-        pip install pytest
+        pip install pytest==8.4.2 coverage==7.11.3
+    - name: Install pandas 3
+      # transcripts18xx 4.0.2 still declares pandas<3; pip warns about the
+      # conflict but installs pandas 3, which the tests then run against.
+      if: matrix.pandas == '3'
+      run: pip install "pandas>=3,<4"
+    - name: Show versions
+      run: python -c "import sys, pandas; print(sys.version); print('pandas', pandas.__version__)"
     - name: Test with pytest
+      run: coverage run -m pytest
+    - name: Coverage report
+      run: coverage report -m
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+    - name: Set up Python 3.13
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      with:
+        python-version: "3.13"
+    - name: Install dependencies
       run: |
-        pytest
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pylint==3.3.9
+    - name: Lint with pylint
+      run: pylint datasets18xx --fail-under=10
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+    - name: Set up Python 3.13
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      with:
+        python-version: "3.13"
+    - name: Build wheel
+      run: |
+        python -m pip install --upgrade pip
+        pip wheel --no-deps . -w dist
+    - name: Install wheel in a clean virtual environment
+      run: |
+        python -m venv /tmp/venv
+        /tmp/venv/bin/pip install dist/*.whl
+    - name: Run the dsx console script
+      run: |
+        /tmp/venv/bin/dsx --help
+        mkdir -p /tmp/db
+        cp -r tests/resources/1830 /tmp/db/
+        rm -f /tmp/db/1830/context.csv /tmp/db/1830/metadata.json
+        cd /tmp
+        export DATABASE=/tmp/db
+        /tmp/venv/bin/dsx make --game G1830 --force
+        /tmp/venv/bin/dsx inspect --game G1830 > /dev/null
+        /tmp/venv/bin/python -c "import json, sys; m = json.load(open('/tmp/db/1830/metadata.json')); print(m['size'], 'transcripts,', m['valid'], 'valid'); sys.exit(m['size'] == 0 or m['valid'] == 0)"
