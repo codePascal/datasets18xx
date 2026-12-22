@@ -22,18 +22,32 @@ class TestGameEnding(unittest.TestCase):
 class TestDatasetConfig(unittest.TestCase):
 
     def test_init_wrong_num_player(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             config.DatasetConfig(num_players={"1"})
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(TypeError):
             # noinspection PyTypeChecker
             config.DatasetConfig(num_players=[1])
 
     def test_init_wrong_game_ending(self):
-        with self.assertRaises(AttributeError):
+        with self.assertRaises(TypeError):
             # noinspection PyTypeChecker
             config.DatasetConfig(game_ending=[config.GameEnding.BankBroke])
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             config.DatasetConfig(game_ending={1})
+
+    def test_mixed_filter_types(self):
+        with self.assertRaises(TypeError):
+            config.DatasetConfig(num_players={2, '3'})
+        with self.assertRaises(TypeError):
+            config.DatasetConfig(game_ending={config.GameEnding.BankBroke, 1})
+        with self.assertRaises(TypeError):
+            config.DatasetConfig(num_players=[])
+
+    def test_player_count_range(self):
+        config.DatasetConfig(num_players={2, 6})
+        for count in (1, 7):
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                config.DatasetConfig(num_players={2, count})
 
     def test_suffix(self):
         conf = config.DatasetConfig(

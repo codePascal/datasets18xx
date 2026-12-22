@@ -57,21 +57,19 @@ class DatasetConfig:
     game_ending: set = None
 
     def __post_init__(self):
-        if not self.num_players:
-            pass
-        else:
-            if not isinstance(self.num_players, set):
-                raise AttributeError('Number of players must be set of ints')
-            if not any(isinstance(p, int) for p in self.num_players):
-                raise ValueError('Player number must be of type integer')
+        if self.num_players is not None:
+            if not isinstance(self.num_players, set) or not all(
+                type(n) is int for n in self.num_players
+            ):
+                raise TypeError('Number of players must be a set of ints')
+            if not all(2 <= n <= 6 for n in self.num_players):
+                raise ValueError('Number of players must be between 2 and 6')
 
-        if not self.game_ending:
-            pass
-        else:
-            if not isinstance(self.game_ending, set):
-                raise AttributeError('Game endings must be a set of GameEnding')
-            if not any(isinstance(e, GameEnding) for e in self.game_ending):
-                raise ValueError('Game ending must be of type GameEnding')
+        if self.game_ending is not None:
+            if not isinstance(self.game_ending, set) or not all(
+                isinstance(e, GameEnding) for e in self.game_ending
+            ):
+                raise TypeError('Game endings must be a set of GameEnding')
 
     @staticmethod
     def from_db(dir_name: str) -> "DatasetConfig":
