@@ -20,7 +20,6 @@ def find_raw_transcripts(dataset_dir: Path) -> list[Path]:
     Returns:
         List of raw transcript filepaths which are part of the dataset.
     """
-    # TODO: check if dir is <game>_<id> structure
     return sorted(
         [
             d.joinpath(d.name + '.txt') for d in dataset_dir.iterdir()

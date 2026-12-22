@@ -21,7 +21,7 @@ from . import config, context_manager
 logger = logging.getLogger(__name__)
 
 
-class Dataset18xx:
+class Dataset18xx:  # pylint: disable=too-many-instance-attributes
     """Dataset18xx
 
     Class to maintain a dataset for a given 18xx game. The class is used to

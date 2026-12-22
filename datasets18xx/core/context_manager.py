@@ -89,7 +89,8 @@ class ContextManager:
 
     def _verification_failed(self) -> list[str]:
         # Get the verification errors and transcripts for debug purposes.
-        file_list = self._df[self._df.verification_result == False].raw.tolist()
+        failed = self._df.verification_result.eq(False)
+        file_list = self._df[failed].raw.tolist()
         result = io.serialize(file_list)
         return result
 

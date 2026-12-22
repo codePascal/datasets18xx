@@ -14,6 +14,10 @@ from dataclasses import dataclass
 logger = logging.getLogger(__name__)
 
 
+# The member names match the game endings in the context written by
+# transcripts18xx and are part of dataset folder names, so they keep their
+# CamelCase names instead of UPPER_CASE.
+# pylint: disable=invalid-name
 class GameEnding(enum.IntEnum):
     """GameEnding
 
@@ -23,6 +27,7 @@ class GameEnding(enum.IntEnum):
     BankBroke = 2
     PlayerGoesBankrupt = 3
     GameEndedManually = 4
+    # pylint: enable=invalid-name
 
     @staticmethod
     def argparse(game_end: str):

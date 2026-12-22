@@ -20,7 +20,8 @@ def database() -> Path:
     Returns:
         The exported database, or default is env variable is not set.
     """
-    return Path(os.environ.get('DATABASE', default_database()))
+    env = os.environ.get('DATABASE')
+    return Path(env) if env else default_database()
 
 
 def default_database() -> Path:
@@ -54,7 +55,7 @@ def download(url: str) -> requests.Response:
     Returns:
         The response from the get request.
     """
-    req = requests.get(url, stream=True)
+    req = requests.get(url, stream=True, timeout=(10, 300))
     req.raise_for_status()
     return req
 

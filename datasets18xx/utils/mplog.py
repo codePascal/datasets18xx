@@ -14,6 +14,17 @@ from logging.handlers import RotatingFileHandler
 
 
 class MultiProcessingFileHandler(logging.Handler):
+    """MultiProcessingFileHandler
+
+    Logging handler that sends records from several processes through a
+    queue to one rotating file handler. Currently unused, see BACKLOG.md.
+
+    Args:
+        name: The log file.
+        mode: The file mode.
+        maxsize: The maximum file size in bytes before rotating.
+        rotate: The number of rotated files to keep.
+    """
 
     def __init__(self, name, mode, maxsize, rotate):
         logging.Handler.__init__(self)
@@ -34,11 +45,10 @@ class MultiProcessingFileHandler(logging.Handler):
             try:
                 record = self.queue.get()
                 self._handler.emit(record)
-            except (KeyboardInterrupt, SystemExit):
-                raise
             except (EOFError, OSError):
                 break
-            except:
+            except Exception:  # pylint: disable=broad-exception-caught
+                # The receiver thread must keep running for other records.
                 traceback.print_exc(file=sys.stderr)
 
     def _format_record(self, record):
@@ -60,9 +70,8 @@ class MultiProcessingFileHandler(logging.Handler):
         try:
             s = self._format_record(record)
             self._send(s)
-        except (KeyboardInterrupt, SystemExit):
-            raise
-        except:
+        except Exception:  # pylint: disable=broad-exception-caught
+            # Logging must not raise, see logging.Handler.handleError.
             self.handleError(record)
 
     def close(self):

@@ -35,13 +35,11 @@ class PoolRunner:
         Returns:
             The results gathered from the processes.
         """
-        pool = mp.Pool(processes=mp.cpu_count() - 1)
         results = []
-        with tqdm(total=len(self.items)) as pbar:
+        with mp.Pool(processes=mp.cpu_count() - 1) as pool, \
+                tqdm(total=len(self.items)) as pbar:
             for res in pool.imap(self.target, self.items):
                 pbar.update()
                 results.append(res)
                 pbar.refresh()
-        pool.close()
-        pool.join()
         return results
