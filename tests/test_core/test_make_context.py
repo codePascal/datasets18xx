@@ -100,6 +100,6 @@ class TestMakeUpdatesContext(unittest.TestCase):
     def test_inspect_reflects_update(self):
         self.tamper(VALID_ID, valid=False, parse_result='Some old error')
         ds = self.make_dataset()
-        self.assertEqual(13, ds.inspect()['valid'])
-        ds.make()
         self.assertEqual(14, ds.inspect()['valid'])
+        ds.make()
+        self.assertEqual(15, ds.inspect()['valid'])

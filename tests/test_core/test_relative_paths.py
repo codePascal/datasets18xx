@@ -57,7 +57,7 @@ class TestRelativeContextPaths(unittest.TestCase):
 
             for path in moved.context().raw:
                 self.assertTrue(Path(path).is_relative_to(moved.root), path)
-            self.assertEqual(14, moved.inspect()['valid'])
+            self.assertEqual(15, moved.inspect()['valid'])
 
     def test_absolute_paths_still_read(self):
         # Context files written by older versions hold absolute paths.

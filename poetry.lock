@@ -1433,7 +1433,7 @@ telegram = ["requests"]
 
 [[package]]
 name = "transcripts18xx"
-version = "4.0.2"
+version = "4.1.0"
 description = "A Python package to preprocess game transcripts from 18xx.games"
 optional = false
 python-versions = "^3.11"
@@ -1442,13 +1442,13 @@ files = []
 develop = false
 
 [package.dependencies]
-pandas = "^2.2.3"
+pandas = ">=2.2.3,<4"
 
 [package.source]
 type = "git"
-url = "https://git@github.com/codePascal/transcripts18xx.git"
-reference = "HEAD"
-resolved_reference = "3791b52af834205e350b26f1cf42dbbf3475df9c"
+url = "https://github.com/codePascal/transcripts18xx.git"
+reference = "v4.1.0"
+resolved_reference = "1e3b9299636c1cea87cfd3f8809cb67d30831369"
 
 [[package]]
 name = "typing-extensions"
@@ -1495,4 +1495,4 @@ zstd = ["zstandard (>=0.18.0)"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.11"
-content-hash = "d5ab077a7a888bc2fe1192ad2aa29ae56817b45805bfafe8c672bd32fc4f2350"
+content-hash = "3806a032e94e773f2c9bc56ddd7981098f9f6771a8b7c572d9436b2b2514b291"

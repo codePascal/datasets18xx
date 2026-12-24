@@ -19,6 +19,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- transcripts18xx is pinned to the release tag `v4.1.0` instead of following
+  its default branch (#4). This version supports pandas 3 (#30), records
+  parsing errors as `<ErrorType>: <message>` in `parse_result`, and anonymizes
+  player names only on exact matches. Run `dsx make --force` to update
+  datasets made with an older version.
 - `poetry.lock` is written in the format of Poetry 2; no versions changed.
 - CI (`.github/workflows/ci.yml`, following the template of
   `codePascal/infra`) runs on pull requests and on pushes to `main`. It tests
