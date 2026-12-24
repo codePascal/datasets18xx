@@ -23,11 +23,11 @@ def home() -> Path:
     return Path(os.path.expanduser('~'))
 
 
-def unix_path(file: Path) -> str:
+def unix_path(file: Path | str) -> str:
     """Make Unix path from Windows path.
 
     Args:
-        file: Filepath in windows format.
+        file: Filepath in windows format, as path or string.
 
     Returns:
         Path in Unix format.
@@ -78,7 +78,8 @@ def copy_record(file: Path, dest: Path) -> None:
 def serialize(obj):
     """Serialize an object for JSON.
 
-    Renders WindowsPaths to unix-filepaths.
+    Renders paths as unix-filepaths, recursing into dicts, lists and tuples.
+    Strings and other values are returned unchanged.
 
     Args:
         obj: The object to serialize paths.
@@ -88,10 +89,8 @@ def serialize(obj):
     """
     if isinstance(obj, dict):
         return {k: serialize(v) for k, v in obj.items()}
-    if isinstance(obj, list):
+    if isinstance(obj, (list, tuple)):
         return [serialize(x) for x in obj]
     if isinstance(obj, Path):
         return unix_path(obj)
-    if isinstance(obj, str):
-        return unix_path(Path(obj))
     return obj

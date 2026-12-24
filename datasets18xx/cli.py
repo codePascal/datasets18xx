@@ -6,14 +6,18 @@ Module implements a command-line interface for dataset access, manipulation and
 handling.
 """
 import json
+import tarfile
+import tempfile
 
 from pathlib import Path
 
 import click
+import requests
 import transcripts18xx as trx
 
 from .io import io, database
 from . import pipeline
+from .core.config import PLAYERS
 
 
 @click.group()
@@ -31,9 +35,9 @@ def app():
 @click.option(
     '-n', '--num_players',
     multiple=True,
-    type=int,
+    type=click.IntRange(PLAYERS.start, PLAYERS.stop - 1),
     default=None,
-    help='Number(s) of players (e.g., -n 3 -4), defaults to None'
+    help='Number(s) of players (e.g., -n 3 -n 4), defaults to None'
 )
 @click.option(
     '-e', '--game_ending',
@@ -71,9 +75,9 @@ def make(game, num_players, game_ending, force):
 @click.option(
     '-n', '--num_players',
     multiple=True,
-    type=int,
+    type=click.IntRange(PLAYERS.start, PLAYERS.stop - 1),
     default=None,
-    help='Number(s) of players (e.g., -n 3 -4), defaults to None'
+    help='Number(s) of players (e.g., -n 3 -n 4), defaults to None'
 )
 @click.option(
     '-e', '--game_ending',
@@ -105,9 +109,9 @@ def inspect(game, num_players, game_ending):
 @click.option(
     '-n', '--num_players',
     multiple=True,
-    type=int,
+    type=click.IntRange(PLAYERS.start, PLAYERS.stop - 1),
     default=None,
-    help='Number(s) of players (e.g., -n 3 -4), defaults to None'
+    help='Number(s) of players (e.g., -n 3 -n 4), defaults to None'
 )
 @click.option(
     '-e', '--game_ending',
@@ -139,9 +143,9 @@ def subset(game, num_players, game_ending):
 @click.option(
     '-n', '--num_players',
     multiple=True,
-    type=int,
+    type=click.IntRange(PLAYERS.start, PLAYERS.stop - 1),
     default=None,
-    help='Number(s) of players (e.g., -n 3 -4), defaults to None'
+    help='Number(s) of players (e.g., -n 3 -n 4), defaults to None'
 )
 @click.option(
     '-e', '--game_ending',
@@ -182,10 +186,18 @@ def download_db(out):
     """Download the database to the local disk."""
     out_dir = out if out is not None else database.database()
     url = database.create_url()
-    click.echo(f'Downloading {url}')
-    request = database.download(url)
-    click.echo(f'Extracting database to {io.unix_path(out_dir)}')
-    database.extract(request, out_dir)
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            click.echo(f'Downloading {url}')
+            archive = database.download(
+                url, Path(tmp).joinpath('database.tar.gz')
+            )
+            click.echo(f'Extracting database to {io.unix_path(out_dir)}')
+            database.extract(archive, out_dir)
+        except requests.RequestException as exc:
+            raise click.ClickException(f'Download failed: {exc}') from exc
+        except tarfile.TarError as exc:
+            raise click.ClickException(f'Extraction failed: {exc}') from exc
     click.echo('All done, Captain!')
 
 

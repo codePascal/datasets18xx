@@ -9,9 +9,17 @@ import logging
 import enum
 import re
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
+
+PLAYERS = range(2, 7)
+"""Supported numbers of players in a game."""
+
+
+def _is_int(value) -> bool:
+    # Booleans are ints in Python, but no valid number of players.
+    return isinstance(value, int) and not isinstance(value, bool)
 
 
 class GameEnding(enum.IntEnum):
@@ -52,26 +60,33 @@ class DatasetConfig:
     Attributes:
         num_players: Set of number of players in a game to include as int.
         game_ending: Set of game endings to include, see GameEnding.
+
+    Raises:
+        TypeError: If a filter is not a set or holds elements of the wrong
+            type.
+        ValueError: If a number of players is not between 2 and 6.
     """
     num_players: set = None
     game_ending: set = None
 
     def __post_init__(self):
-        if not self.num_players:
-            pass
-        else:
+        if self.num_players:
             if not isinstance(self.num_players, set):
-                raise AttributeError('Number of players must be set of ints')
-            if not any(isinstance(p, int) for p in self.num_players):
-                raise ValueError('Player number must be of type integer')
+                raise TypeError('Number of players must be a set of ints')
+            if not all(_is_int(p) for p in self.num_players):
+                raise TypeError('Number of players must be of type integer')
+            invalid = sorted(p for p in self.num_players if p not in PLAYERS)
+            if invalid:
+                raise ValueError(
+                    f'Number of players must be between {PLAYERS.start} and '
+                    f'{PLAYERS.stop - 1}, got {invalid}'
+                )
 
-        if not self.game_ending:
-            pass
-        else:
+        if self.game_ending:
             if not isinstance(self.game_ending, set):
-                raise AttributeError('Game endings must be a set of GameEnding')
-            if not any(isinstance(e, GameEnding) for e in self.game_ending):
-                raise ValueError('Game ending must be of type GameEnding')
+                raise TypeError('Game endings must be a set of GameEnding')
+            if not all(isinstance(e, GameEnding) for e in self.game_ending):
+                raise TypeError('Game ending must be of type GameEnding')
 
     @staticmethod
     def from_db(dir_name: str) -> "DatasetConfig":
@@ -83,7 +98,7 @@ class DatasetConfig:
         Returns:
             Corresponding dataset config.
         """
-        np = [i for i in range(2, 7) if re.search(rf'{i}p', dir_name)]
+        np = [i for i in PLAYERS if re.search(rf'{i}p', dir_name)]
         ge = [e for e in GameEnding if re.search(rf'{e.name}', dir_name)]
         return DatasetConfig.from_cli(tuple(np), tuple(ge))
 
@@ -107,12 +122,25 @@ class DatasetConfig:
             game_ending = set(ge)
         else:
             game_ending = None
-        if num_players is None and game_ending is None:
+        conf = DatasetConfig(num_players=num_players, game_ending=game_ending)
+        if conf.is_default():
             return DefaultDatasetConfig()
-        return DatasetConfig(num_players=num_players, game_ending=game_ending)
+        return conf
+
+    def is_default(self) -> bool:
+        """Check whether the config has no filters, i.e. describes the full
+        dataset.
+
+        Returns:
+            True if neither number of players nor game endings are filtered.
+        """
+        return not self.num_players and not self.game_ending
 
     def suffix(self) -> str:
         """Create the suffix for the dataset name based on the config.
+
+        Players are sorted ascending, game endings by their value in
+        `GameEnding`, so equal configs always map to the same name.
 
         Returns:
             The suffix, i.e. number of players and game endings. E.g,
@@ -124,7 +152,7 @@ class DatasetConfig:
             player_str = ''.join(f'{i}p' for i in sorted(self.num_players))
             path = player_str
         if self.game_ending:
-            end_str = '_'.join(mem.name for mem in self.game_ending)
+            end_str = '_'.join(mem.name for mem in sorted(self.game_ending))
             if path:
                 path += '_' + end_str
             else:
@@ -138,11 +166,11 @@ class DatasetConfig:
             The query to search for num_players and game_ending in context.
         """
         queries = []
-        if self.num_players is not None:
+        if self.num_players:
             player_search = list(self.num_players)
             player_query = f'num_players in {player_search}'
             queries.append(player_query)
-        if self.game_ending is not None:
+        if self.game_ending:
             ending_search = [ending.name for ending in self.game_ending]
             ending_query = f'game_ending in {ending_search}'
             queries.append(ending_query)
@@ -153,7 +181,8 @@ class DatasetConfig:
 class DefaultDatasetConfig(DatasetConfig):
     """DefaultDatasetConfig
 
-    Dataclass implements the default config for the full dataset.
+    Dataclass implements the default config for the full dataset, i.e. without
+    any filters. It takes no arguments.
     """
-    num_players = None
-    game_ending = None
+    num_players: set = field(default=None, init=False)
+    game_ending: set = field(default=None, init=False)

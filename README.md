@@ -96,6 +96,19 @@ the original dataset was processed.
 >>> ds.make()
 ```
 
+Parsing runs in separate worker processes. When calling `make` (or `inspect`,
+`subset`) from a script, guard the entry point, otherwise the workers fail to
+start:
+
+```python
+import transcripts18xx as trx
+import datasets18xx as dsx
+
+if __name__ == '__main__':
+    ds = dsx.make_dataset(trx.Games.G1830)
+    ds.make()
+```
+
 After parsing the original dataset, fine-tuning as mentioned above is possible.
 
 ```pycon
