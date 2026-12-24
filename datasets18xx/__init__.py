@@ -1,3 +1,4 @@
+"""Create and maintain datasets of 18xx.games transcripts."""
 from .core.config import GameEnding, DatasetConfig, DefaultDatasetConfig
 from .core.dataset import Dataset18xx
 from .io.database import default_database, database

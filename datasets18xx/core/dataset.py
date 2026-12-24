@@ -42,7 +42,7 @@ def _split_root_name(name: str) -> tuple[trx.Games, str]:
     return game, name[len(game.game()) + 1:]
 
 
-class Dataset18xx:
+class Dataset18xx:  # pylint: disable=too-many-instance-attributes
     """Dataset18xx
 
     Class to maintain a dataset for a given 18xx game. The class is used to
