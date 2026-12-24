@@ -28,8 +28,9 @@ Within the database, datasets for each 18xx game variant exist.
 Downloading the database
 ------------------------
 
-The script can be used to download and extract the database from
-`records18xx <https://github.com/codePascal/records18xx>`_ to the local disk.
+The script can be used to download and extract the database from the latest
+`records18xx release <https://github.com/codePascal/records18xx/releases>`_ to
+the local disk.
 
 Running the following command will install the database either the default
 database path or the exported one::

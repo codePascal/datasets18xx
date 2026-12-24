@@ -70,6 +70,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The documentation builds without warnings: removed the missing `_static`
   folder from the Sphinx config and render docstring attributes as fields, so
   dataclass fields are not documented twice (#18).
+- `dsx download-db` downloads the database from the latest records18xx
+  release. Since records18xx 2.0.0, `database.tar.gz` is no longer part of the
+  repository and the previous URL returned 404.
 - `dsx download-db` no longer crashes with a `TypeError`; added option
   `-o/--out` to choose the target directory (#5).
 - `make` now updates `context.csv` with the results of re-parsed transcripts,
