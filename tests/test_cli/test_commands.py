@@ -2,10 +2,8 @@
 # -*- coding: utf-8 -*-
 import json
 import shutil
-import tempfile
 import unittest
 
-from pathlib import Path
 from unittest import mock
 
 from click.testing import CliRunner
@@ -23,13 +21,7 @@ class TestCommands(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls._tmp = tempfile.TemporaryDirectory()
-        cls.db = Path(cls._tmp.name)
-        shutil.copytree(
-            context.mocked_database().joinpath('1830'),
-            cls.db.joinpath('1830'),
-            ignore=shutil.ignore_patterns('context.csv', 'metadata.json')
-        )
+        cls.db = context.temporary_database(cls.addClassCleanup)
         cls.env = mock.patch.dict('os.environ', {'DATABASE': str(cls.db)})
         cls.env.start()
         cls.runner = CliRunner()
@@ -40,7 +32,6 @@ class TestCommands(unittest.TestCase):
     @classmethod
     def tearDownClass(cls) -> None:
         cls.env.stop()
-        cls._tmp.cleanup()
 
     def invoke(self, *args):
         result = self.runner.invoke(cli.app, list(args))

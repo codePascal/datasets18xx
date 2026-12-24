@@ -1,7 +1,5 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-import shutil
-import tempfile
 import unittest
 
 from pathlib import Path
@@ -21,20 +19,9 @@ class TestMakeUpdatesContext(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        # Work on a copy so that the checked-in resources stay untouched.
-        cls._tmp = tempfile.TemporaryDirectory()
-        cls.db = Path(cls._tmp.name)
-        src = context.mocked_database().joinpath('1830')
-        shutil.copytree(
-            src, cls.db.joinpath('1830'),
-            ignore=shutil.ignore_patterns('context.csv', 'metadata.json')
-        )
+        cls.db = context.temporary_database(cls.addClassCleanup)
         cls.make_dataset().make(force=True)
         cls.baseline = pd.read_csv(cls.context_path())
-
-    @classmethod
-    def tearDownClass(cls) -> None:
-        cls._tmp.cleanup()
 
     def tearDown(self) -> None:
         # Restore the baseline context for the next test.
