@@ -42,11 +42,25 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Worker processes start with the `forkserver` method (`spawn` on Windows)
   instead of `fork`. Scripts calling `make`, `inspect` or `subset` must guard
   their entry point with `if __name__ == '__main__':` (#13).
+- Documentation requirements: the documentation tools are pinned to the
+  versions in `poetry.lock`, and the runtime dependencies are included from
+  `requirements.txt` instead of being repeated (#18).
+- `context.csv` stores the paths `raw`, `meta_path` and `result_path`
+  relative to the dataset root, so a dataset can be moved or copied to
+  another machine. `Dataset18xx.context()` still returns absolute paths, and
+  context files with absolute paths are still read. Tools that read
+  `context.csv` directly must resolve the paths against its folder (#3).
 
 ### Removed
 
 ### Fixed
 
+- The progress bar of `make` counts finished transcripts in any order, so a
+  slow transcript no longer looks like a stalled run; the results keep the
+  order of the transcripts (#25).
+- The documentation builds without warnings: removed the missing `_static`
+  folder from the Sphinx config and render docstring attributes as fields, so
+  dataclass fields are not documented twice (#18).
 - `dsx download-db` no longer crashes with a `TypeError`; added option
   `-o/--out` to choose the target directory (#5).
 - `make` now updates `context.csv` with the results of re-parsed transcripts,

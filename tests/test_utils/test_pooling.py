@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 import multiprocessing as mp
 import os
+import time
 import unittest
 
 from unittest import mock
@@ -21,6 +22,31 @@ def fail_on_three(x: int) -> int:
 
 def worker_pid(_) -> int:
     return os.getpid()
+
+
+def slow_first(x: int) -> int:
+    if x == 0:
+        time.sleep(2)
+    return x
+
+
+class RecordingBar:
+    """Stand-in for tqdm that records when progress was reported."""
+    updates = []
+
+    def __init__(self, total):
+        del total
+        RecordingBar.updates = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def update(self, n=1):
+        del n
+        RecordingBar.updates.append(time.monotonic())
 
 
 class TestDefaultProcesses(unittest.TestCase):
@@ -62,6 +88,20 @@ class TestPoolRunner(unittest.TestCase):
     def test_processes_limited_to_items(self):
         runner = pooling.PoolRunner(worker_pid, [1], processes=4)
         self.assertEqual(1, len(runner.run()))
+
+    def test_results_in_order_when_first_item_is_slowest(self):
+        runner = pooling.PoolRunner(slow_first, list(range(6)), processes=2)
+        self.assertListEqual(list(range(6)), runner.run())
+
+    def test_progress_counts_finished_items_in_any_order(self):
+        # While item 0 is still running, the other items are reported done.
+        with mock.patch.object(pooling, 'tqdm', RecordingBar):
+            start = time.monotonic()
+            pooling.PoolRunner(slow_first, list(range(6)), processes=2).run()
+        updates = RecordingBar.updates
+        self.assertEqual(6, len(updates))
+        early = [t for t in updates if t - start < 1.5]
+        self.assertGreaterEqual(len(early), 4)
 
     def test_empty(self):
         self.assertListEqual([], pooling.PoolRunner(square, []).run())

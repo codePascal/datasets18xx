@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 import enum
 import os
-import shutil
 import tempfile
 import unittest
 
@@ -22,13 +21,14 @@ class TestDataset(unittest.TestCase):
     @staticmethod
     def count_files_in_dataset(ds: dataset.Dataset18xx) -> dict:
         suffixes = []
-        for root, dirs, file in os.walk(ds.root):
+        for root, _, file in os.walk(ds.root):
             for f in file:
                 suffixes.append(Path(root).joinpath(f).suffix)
         return Counter(suffixes)
 
     def setUp(self) -> None:
-        self.ds = context.mocked_dataset()
+        self.db = context.temporary_database(self.addCleanup)
+        self.ds = context.mocked_dataset(self.db)
 
     def test_make(self):
         self.ds.prune()
@@ -84,11 +84,8 @@ class TestDataset(unittest.TestCase):
         self.assertEqual({4: 3, 3: 2}, snapshot['num_players'])
         self.assertEqual(5, snapshot['game_endings']['BankBroke'])
 
-        shutil.rmtree(new_ds.root)
-
     def test_from_db(self):
-        dataset_root = context.mocked_database().joinpath('1830')
-        ds = dataset.Dataset18xx.from_db(dataset_root)
+        ds = dataset.Dataset18xx.from_db(self.db.joinpath('1830'))
         self.assertEqual(self.ds.game, ds.game)
         self.assertEqual(self.ds.root, ds.root)
         self.assertEqual(self.ds.conf, ds.conf)

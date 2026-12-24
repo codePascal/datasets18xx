@@ -15,7 +15,8 @@ class TestFilterContext(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        self.path = Path(self._tmp.name).joinpath('context.csv')
+        self.root = Path(self._tmp.name)
+        self.path = self.root.joinpath('context.csv')
         pd.DataFrame({
             'raw': ['a/a.txt', 'b/b.txt', 'c/c.txt'],
             'valid': [True, True, False],
@@ -28,7 +29,8 @@ class TestFilterContext(unittest.TestCase):
     def test_default_config_returns_all(self):
         result = self.manager.filter_context(config.DefaultDatasetConfig())
         self.assertListEqual(
-            [Path('a/a.txt'), Path('b/b.txt'), Path('c/c.txt')], result
+            [self.root.joinpath(f) for f in ('a/a.txt', 'b/b.txt', 'c/c.txt')],
+            result
         )
 
     def test_config_without_filters_returns_all(self):
@@ -38,13 +40,13 @@ class TestFilterContext(unittest.TestCase):
     def test_filter_players(self):
         conf = config.DatasetConfig(num_players={4})
         self.assertListEqual(
-            [Path('b/b.txt')], self.manager.filter_context(conf)
+            [self.root.joinpath('b/b.txt')], self.manager.filter_context(conf)
         )
 
     def test_filter_ending(self):
         conf = config.DatasetConfig(game_ending={config.GameEnding.BankBroke})
         self.assertListEqual(
-            [Path('a/a.txt')], self.manager.filter_context(conf)
+            [self.root.joinpath('a/a.txt')], self.manager.filter_context(conf)
         )
 
     def test_no_match(self):
