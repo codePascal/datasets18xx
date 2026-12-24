@@ -105,6 +105,22 @@ The full dataset of a given 18xx game variant can be generated using the flag
 
     $ dsx make --game G1830 --force
 
+Using the library in scripts
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Transcripts are parsed in separate worker processes. Scripts that create or
+inspect datasets must therefore guard their entry point, otherwise the worker
+processes fail to start:
+
+.. code-block:: python
+
+    import transcripts18xx as trx
+    import datasets18xx as dsx
+
+    if __name__ == '__main__':
+        ds = dsx.make_dataset(trx.Games.G1830)
+        ds.make()
+
 Inspecting a dataset
 --------------------
 
