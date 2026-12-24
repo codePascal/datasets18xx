@@ -38,6 +38,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The progress bar of `make` counts finished transcripts in any order, so a
+  slow transcript no longer looks like a stalled run; the results keep the
+  order of the transcripts (#25).
 - The documentation builds without warnings: removed the missing `_static`
   folder from the Sphinx config and render docstring attributes as fields, so
   dataclass fields are not documented twice (#18).
