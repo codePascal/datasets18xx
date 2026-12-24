@@ -85,16 +85,33 @@ If you changed the documentation, build it and check for warnings:
 poetry run sphinx-build -W docs/source docs/build
 ```
 
-Note that some tests rewrite the processed data in `tests/resources`.
-Only commit changes there if your change is meant to alter it.
+The tests only read `tests/resources`; tests that make a dataset work on a
+temporary copy of it.
+
+### Updating dependencies
+
+Change `pyproject.toml` or update the lock file, then export
+`requirements.txt` again, because pip users and the documentation build
+install from it. CI checks that it matches `poetry.lock`.
+
+```shell
+poetry lock
+poetry self add poetry-plugin-export
+poetry export --without-hashes --without dev -o requirements.txt
+```
+
+The documentation tools in `docs/requirements.txt` are pinned to the same
+versions as in `poetry.lock`; update them together.
 
 ### Pull request requirements
 
 `main` is protected. A pull request can only be merged when:
 
-* all CI checks pass: tests on Python 3.11 to 3.13 with the locked pandas
-  version and with pandas 3, pylint with a score of 10, and a check that the
-  built package installs and runs `dsx`,
+* the `ci-ok` check passes. It succeeds only if all CI jobs succeed: tests
+  on Python 3.11 to 3.13 with the locked pandas version and with pandas 3,
+  pylint with a score of 10, checks that `poetry.lock` and
+  `requirements.txt` are up to date, and a check that the built package
+  installs and makes a dataset with `dsx`,
 * the branch is up to date with `main`.
 
 Please describe any change to the datasets (context, metadata, folder names),

@@ -1,0 +1,120 @@
+# Tests, lint and a package install check, following the CI template of
+# codePascal/infra.
+#
+# The "Protect main" ruleset requires only the ci-ok job. Other jobs can be
+# renamed or added without changing the ruleset; list them in ci-ok's "needs".
+
+name: CI
+
+on:
+  push:
+    # Other branches are tested through their pull request, not twice.
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  POETRY_VERSION: "2.5.3"
+
+jobs:
+  test:
+    name: test (python ${{ matrix.python-version }}, pandas ${{ matrix.pandas }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every Python version the project supports.
+        python-version: ["3.11", "3.12", "3.13"]
+        # "locked" uses the version in poetry.lock, "3" the newest pandas 3.
+        pandas: ["locked", "3"]
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ matrix.python-version }}
+    - name: Install the locked dependencies
+      run: |
+        pipx install "poetry==$POETRY_VERSION"
+        poetry env use "$(which python)"
+        poetry install
+    - name: Install pandas 3
+      # The locked transcripts18xx still declares pandas<3 (#30); pip warns
+      # about the conflict but installs pandas 3, which the tests then use.
+      if: matrix.pandas == '3'
+      run: poetry run pip install "pandas>=3,<4"
+    - name: Show versions
+      run: poetry run python -c "import sys, pandas; print(sys.version); print('pandas', pandas.__version__)"
+    - name: Test
+      run: poetry run coverage run -m pytest
+    - name: Coverage report
+      run: poetry run coverage report -m
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.13"
+    - name: Install Poetry
+      run: |
+        pipx install "poetry==$POETRY_VERSION"
+        pipx inject poetry poetry-plugin-export
+    - name: Check that poetry.lock matches pyproject.toml
+      run: poetry check --lock
+    - name: Install the locked dependencies
+      run: |
+        poetry env use "$(which python)"
+        poetry install
+    - name: Check that requirements.txt matches poetry.lock
+      run: |
+        poetry export --without-hashes --without dev -o "$RUNNER_TEMP/requirements.txt"
+        poetry run python .github/scripts/check_requirements.py "$RUNNER_TEMP/requirements.txt" requirements.txt
+    - name: Lint
+      run: poetry run pylint datasets18xx --fail-under=10
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.13"
+    - name: Build the wheel
+      run: python -m pip wheel --no-deps . -w dist
+    - name: Install it in a clean environment
+      # Installs the dependencies as a user gets them, i.e. transcripts18xx
+      # from its default branch, not the locked commit (#4).
+      run: |
+        python -m venv "$RUNNER_TEMP/venv"
+        "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
+    - name: Make a dataset with dsx
+      run: |
+        db="$RUNNER_TEMP/db"
+        mkdir -p "$db"
+        cp -r tests/resources/1830 "$db/"
+        rm -f "$db/1830/context.csv" "$db/1830/metadata.json"
+        cd "$RUNNER_TEMP"
+        export DATABASE="$db"
+        venv/bin/dsx --help
+        venv/bin/dsx make --game G1830 --force
+        venv/bin/dsx inspect --game G1830 > /dev/null
+        venv/bin/python - "$db/1830/metadata.json" <<'PY'
+        import json, sys
+        meta = json.load(open(sys.argv[1]))
+        print(meta['size'], 'transcripts,', meta['valid'], 'valid')
+        sys.exit(meta['size'] == 0 or meta['valid'] == 0)
+        PY
+
+  # The only check required by the "Protect main" ruleset. List all other
+  # jobs in "needs".
+  ci-ok:
+    if: always()
+    needs: [test, lint, package]
+    runs-on: ubuntu-latest
+    steps:
+    - name: Fail if any job did not succeed
+      if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+      run: exit 1

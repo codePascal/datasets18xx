@@ -2,7 +2,7 @@ datasets18xx
 ============
 
 ![docs](https://img.shields.io/readthedocs/datasets18xx)
-![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/codePascal/datasets18xx/test_pytest.yml)
+![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/codePascal/datasets18xx/ci.yml)
 ![GitHub Tag](https://img.shields.io/github/v/tag/codePascal/datasets18xx)
 
 A Python package to create, maintain datasets consisting of game transcripts

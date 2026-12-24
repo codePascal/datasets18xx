@@ -14,14 +14,19 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   in an issue before opening a pull request.
 - `SECURITY.md` with the supported versions and how to report a vulnerability
   privately.
-- Dependabot version updates for the Python dependencies and GitHub Actions.
+- Dependabot version and security updates for the Python dependencies and
+  GitHub Actions, grouped into one pull request per month and ecosystem.
 
 ### Changed
 
-- CI runs on pushes and pull requests, tests Python 3.11 to 3.13 with the
-  locked pandas and pandas 3, reports coverage, runs pylint with a required
-  score of 10 and checks that the installed wheel's `dsx` command makes and
-  inspects a dataset. GitHub Actions are pinned to full commit SHAs (#29).
+- CI (`.github/workflows/ci.yml`, following the template of
+  `codePascal/infra`) runs on pull requests and on pushes to `main`. It tests
+  Python 3.11 to 3.13 with the locked pandas and pandas 3, reports coverage,
+  runs pylint with a required score of 10, checks that `poetry.lock` and
+  `requirements.txt` are up to date, and checks that the installed wheel's
+  `dsx` command makes and inspects a dataset. The tools are installed from
+  `poetry.lock`, GitHub Actions are pinned to full commit SHAs, and a final
+  `ci-ok` job is the only check the branch protection requires (#29).
 - Code quality: the remaining pylint messages are resolved or explicitly
   justified.
 - README and installation docs: install URLs in the standard form
