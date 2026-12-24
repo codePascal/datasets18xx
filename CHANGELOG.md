@@ -10,6 +10,16 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+### Changed
+
+### Removed
+
+### Fixed
+
+## [2.0.0] - 2026-12-24
+
+### Added
+
 - `CONTRIBUTING.md` and a pull request template. Changes should be discussed
   in an issue before opening a pull request.
 - `SECURITY.md` with the supported versions and how to report a vulnerability
