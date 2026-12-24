@@ -17,6 +17,9 @@ permissions:
 
 env:
   POETRY_VERSION: "2.5.3"
+  # Writes requirements.txt on every "poetry lock", see pyproject.toml.
+  # Pinned, so that requirements.txt is always written the same way.
+  POETRY_AUTO_EXPORT: "poetry-auto-export==0.4.4 poetry-plugin-export==1.10.2"
 
 jobs:
   test:
@@ -61,17 +64,18 @@ jobs:
     - name: Install Poetry
       run: |
         pipx install "poetry==$POETRY_VERSION"
-        pipx inject poetry poetry-plugin-export
-    - name: Check that poetry.lock matches pyproject.toml
-      run: poetry check --lock
+        pipx inject poetry $POETRY_AUTO_EXPORT
+    - name: Check that poetry.lock and requirements.txt are up to date
+      # "poetry lock" keeps the locked versions and writes requirements.txt
+      # again. If either file changes, it was not updated in the commit.
+      run: |
+        poetry check --lock
+        poetry lock
+        git diff --exit-code poetry.lock requirements.txt
     - name: Install the locked dependencies
       run: |
         poetry env use "$(which python)"
         poetry install
-    - name: Check that requirements.txt matches poetry.lock
-      run: |
-        poetry export --without-hashes --without dev -o "$RUNNER_TEMP/requirements.txt"
-        poetry run python .github/scripts/check_requirements.py "$RUNNER_TEMP/requirements.txt" requirements.txt
     - name: Lint
       run: poetry run pylint datasets18xx --fail-under=10
 

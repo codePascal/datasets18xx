@@ -36,7 +36,7 @@ Please remove or replace player names you do not want to share.
 Development setup
 -----------------
 
-Python 3.11 or newer and [Poetry](https://python-poetry.org/) are required.
+Python 3.11 or newer and [Poetry](https://python-poetry.org/) 2 are required.
 
 ```shell
 git clone https://github.com/codePascal/datasets18xx.git
@@ -90,15 +90,24 @@ temporary copy of it.
 
 ### Updating dependencies
 
-Change `pyproject.toml` or update the lock file, then export
-`requirements.txt` again, because pip users and the documentation build
-install from it. CI checks that it matches `poetry.lock`.
+`requirements.txt` is generated from `poetry.lock` by the
+[poetry-auto-export](https://pypi.org/project/poetry-auto-export/) plugin,
+on every `poetry lock`, `add`, `remove` and `update`. Install the plugin once,
+in the version CI uses:
+
+```shell
+poetry self add poetry-auto-export==0.4.4 poetry-plugin-export==1.10.2
+```
+
+Then change `pyproject.toml` and update the lock file, and commit
+`pyproject.toml`, `poetry.lock` and `requirements.txt` together:
 
 ```shell
 poetry lock
-poetry self add poetry-plugin-export
-poetry export --without-hashes --without dev -o requirements.txt
 ```
+
+CI runs `poetry lock` again and fails if `poetry.lock` or `requirements.txt`
+changes, i.e. if one of them is out of date.
 
 The documentation tools in `docs/requirements.txt` are pinned to the same
 versions as in `poetry.lock`; update them together.
