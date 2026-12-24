@@ -4,6 +4,7 @@
 
 Module implements functionality to run a pool executor.
 """
+import functools
 import logging
 import multiprocessing as mp
 import os
@@ -21,6 +22,13 @@ def default_processes() -> int:
     """
     count_cpus = getattr(os, 'process_cpu_count', os.cpu_count)
     return max(1, (count_cpus() or 1) - 1)
+
+
+def _indexed(target, indexed_item: tuple) -> tuple:
+    # Call target on an item and return the result with the item's index,
+    # so results that arrive in completion order can be put back in order.
+    index, item = indexed_item
+    return index, target(item)
 
 
 def _mp_context():
@@ -59,8 +67,10 @@ class PoolRunner:
     def run(self) -> list:
         """Run the pool executor.
 
-        The worker processes are terminated when this returns, also if the
-        target raises; the exception is then re-raised.
+        The progress bar counts finished items in any order, so a slow item
+        does not hold it back while the others complete. The worker processes
+        are terminated when this returns, also if the target raises; the
+        exception is then re-raised.
 
         Returns:
             The results gathered from the processes, in order of the items.
@@ -68,10 +78,11 @@ class PoolRunner:
         if not self.items:
             return []
         processes = min(self.processes, len(self.items))
-        results = []
+        results = [None] * len(self.items)
+        call = functools.partial(_indexed, self.target)
         with _mp_context().Pool(processes=processes) as pool, \
                 tqdm(total=len(self.items)) as pbar:
-            for res in pool.imap(self.target, self.items):
-                results.append(res)
+            for index, res in pool.imap_unordered(call, enumerate(self.items)):
+                results[index] = res
                 pbar.update()
         return results

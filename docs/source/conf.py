@@ -28,6 +28,10 @@ extensions = [
 ]
 
 templates_path = ['_templates']
+
+# Render the `Attributes:` sections of docstrings as fields of the class, so
+# dataclass fields are not documented twice.
+napoleon_use_ivar = True
 exclude_patterns = []
 
 html_sidebars = {
@@ -45,4 +49,3 @@ html_sidebars = {
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = 'furo'
-html_static_path = ['_static']

@@ -1,10 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 import shutil
-import tempfile
 import unittest
 
-from pathlib import Path
 
 import transcripts18xx as trx
 
@@ -18,18 +16,8 @@ class TestSubsetConfigs(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls._tmp = tempfile.TemporaryDirectory()
-        cls.db = Path(cls._tmp.name)
-        shutil.copytree(
-            context.mocked_database().joinpath('1830'),
-            cls.db.joinpath('1830'),
-            ignore=shutil.ignore_patterns('context.csv', 'metadata.json')
-        )
+        cls.db = context.temporary_database(cls.addClassCleanup)
         cls.make_dataset(config.DefaultDatasetConfig()).make(force=True)
-
-    @classmethod
-    def tearDownClass(cls) -> None:
-        cls._tmp.cleanup()
 
     @classmethod
     def make_dataset(cls, conf) -> dataset.Dataset18xx:
