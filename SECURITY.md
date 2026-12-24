@@ -8,8 +8,8 @@ Security fixes are made for the latest release only.
 
 | Version | Supported |
 |---------|-----------|
-| 1.0.x   | Yes       |
-| < 1.0   | No        |
+| 2.0.x   | Yes       |
+| < 2.0   | No        |
 
 Reporting a vulnerability
 -------------------------

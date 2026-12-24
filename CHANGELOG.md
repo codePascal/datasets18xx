@@ -10,6 +10,16 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+### Changed
+
+### Removed
+
+### Fixed
+
+## [2.0.0] - 2026-12-24
+
+### Added
+
 - `CONTRIBUTING.md` and a pull request template. Changes should be discussed
   in an issue before opening a pull request.
 - `SECURITY.md` with the supported versions and how to report a vulnerability
@@ -41,6 +51,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   command, the supported Python version, `make_dataset` in the example
   instead of `Dataset18xx` without database, and the default database path
   `~/.database18xx` in the example output (#17).
+- `dsx make` shows the number of transcripts that failed to parse at the end.
+  The warnings and tracebacks of transcripts18xx are no longer printed in the
+  middle of the progress bar; the errors are listed by `dsx inspect`.
 - `make` without `--force` also parses transcripts that are not part of the
   context yet, e.g. new records after `dsx download-db` (#6).
 - `DatasetConfig` raises `TypeError` instead of `AttributeError` or

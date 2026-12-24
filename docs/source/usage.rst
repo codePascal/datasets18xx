@@ -59,6 +59,9 @@ This will created the parsed transcripts as well their metadata.
 Additionally, the metadata over the whole dataset will be created as well as a
 context depicting key elements of the transcripts.
 
+If transcripts could not be parsed, their number is shown at the end. Run
+``dsx inspect --game G1830`` to list them with their errors.
+
 Output artifacts
 ^^^^^^^^^^^^^^^^
 

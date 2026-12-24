@@ -59,6 +59,12 @@ def make(game, num_players, game_ending, force):
         ds = pipeline.make_dataset(game, conf)
         ctx = ds.make(force=force)
         click.echo(ctx.head())
+        failed = int((ctx.parse_result != 'SUCCESS').sum())
+        if failed:
+            click.echo(
+                f'{failed} of {len(ctx)} transcripts failed to parse, '
+                'see `dsx inspect`.'
+            )
     except IOError as exc:
         print(exc)
     except KeyboardInterrupt:
