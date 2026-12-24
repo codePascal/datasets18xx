@@ -21,10 +21,16 @@ from . import config, context_manager
 
 logger = logging.getLogger(__name__)
 
+_NULL_HANDLER = logging.NullHandler()
+
 
 def _parse_transcript(file: Path, game: trx.Games) -> None:
     # Invoke the parser on a transcript. Module-level, so that only the
     # file and the game are sent to the worker processes.
+    # Without any handler, Python prints the warnings and tracebacks of the
+    # parser to the console, in the middle of the progress bar. The errors
+    # are part of the metadata. Adding the same handler again has no effect.
+    logging.getLogger(trx.__name__).addHandler(_NULL_HANDLER)
     trx.TranscriptParser(file, game.select()).parse()
 
 
