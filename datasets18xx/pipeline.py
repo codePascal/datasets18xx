@@ -22,8 +22,6 @@ def make_config(num_players: tuple[int] = None,
     Returns:
         The dataset config based on number of players and game ending.
     """
-    if game_ending is None and num_players is None:
-        return DefaultDatasetConfig()
     return DatasetConfig.from_cli(num_players, game_ending)
 
 

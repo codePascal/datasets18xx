@@ -20,6 +20,9 @@ from . import config
 
 logger = logging.getLogger(__name__)
 
+PATH_COLUMNS = ('raw', 'meta_path', 'result_path')
+"""Context columns holding file paths, stored relative to the dataset root."""
+
 
 def create_context(file_list: list[Path]) -> pd.DataFrame:
     """Create a context from transcripts.
@@ -41,18 +44,48 @@ class ContextManager:
     Class implements a manager to handle the context of a dataset. Upon
     initialization, the context will be loaded if available.
 
+    The file paths in the context file are stored relative to the dataset
+    root, i.e. the folder of the context file, so a dataset can be moved or
+    copied to another machine. In memory, they are resolved against the
+    dataset root. Context files with absolute paths are still read.
+
     Args:
         context_path: Path to the dataset's context file.
     """
 
     def __init__(self, context_path: Path):
         self._context_path = context_path
+        self._root = context_path.parent
         if self._context_path.exists():
             self._df = pd.read_csv(self._context_path, header=0)
             self._df.unprocessed_lines = self._df.unprocessed_lines.apply(
                 ast.literal_eval)
+            self._map_paths(self._df, self._absolute)
         else:
             self._df = pd.DataFrame()
+
+    @staticmethod
+    def _map_paths(df: pd.DataFrame, func) -> None:
+        # Apply func to the path columns of df in place.
+        for col in PATH_COLUMNS:
+            if col in df.columns:
+                df[col] = df[col].map(func)
+
+    def _absolute(self, path):
+        # Resolve a stored path against the dataset root. Absolute paths
+        # (written by older versions) stay as they are.
+        if not isinstance(path, str):
+            return path
+        return io.unix_path(self._root.joinpath(path))
+
+    def _relative(self, path):
+        # Store a path relative to the dataset root if it is inside of it.
+        if not isinstance(path, str):
+            return path
+        try:
+            return Path(path).relative_to(self._root).as_posix()
+        except ValueError:
+            return path
 
     def _size(self) -> int:
         # Get the full size of the dataset.
@@ -84,14 +117,12 @@ class ContextManager:
         # Get the parsing errors and their transcripts for debug purposes.
         errors = self._df[self._df.parse_result != 'SUCCESS']
         grouped = errors.groupby('parse_result')['raw'].apply(list).to_dict()
-        result = {k: io.serialize(v) for k, v in grouped.items()}
-        return result
+        return {k: [io.unix_path(f) for f in v] for k, v in grouped.items()}
 
     def _verification_failed(self) -> list[str]:
         # Get the verification errors and transcripts for debug purposes.
         file_list = self._df[self._df.verification_result == False].raw.tolist()
-        result = io.serialize(file_list)
-        return result
+        return [io.unix_path(f) for f in file_list]
 
     def add_context(self, df: pd.DataFrame) -> None:
         """Add a dataset context to the manager.
@@ -102,7 +133,9 @@ class ContextManager:
             df: The dataset context.
         """
         self._df = df
-        self._df.to_csv(self._context_path, index=False)
+        stored = df.copy()
+        self._map_paths(stored, self._relative)
+        stored.to_csv(self._context_path, index=False)
 
     def update_context(self, df: pd.DataFrame) -> None:
         """Update the dataset context with the contexts of some transcripts.

@@ -5,6 +5,7 @@
 Module implements the handling of a 18xx dataset with raw transcript and
 processed result paths.
 """
+import functools
 import logging
 import os
 
@@ -19,6 +20,26 @@ from ..utils import pooling
 from . import config, context_manager
 
 logger = logging.getLogger(__name__)
+
+
+def _parse_transcript(file: Path, game: trx.Games) -> None:
+    # Invoke the parser on a transcript. Module-level, so that only the
+    # file and the game are sent to the worker processes.
+    trx.TranscriptParser(file, game.select()).parse()
+
+
+def _split_root_name(name: str) -> tuple[trx.Games, str]:
+    # Split a dataset root name into game and config suffix, the inverse of
+    # local.create_root, e.g. `1830_3p4p_BankBroke` or `18Chesapeake`.
+    matches = [
+        g for g in trx.Games
+        if name == g.game() or name.startswith(g.game() + '_')
+    ]
+    if not matches:
+        raise ValueError(f'Unknown game in dataset name: {name}')
+    # Prefer the longest game name, should one game name prefix another.
+    game = max(matches, key=lambda g: len(g.game()))
+    return game, name[len(game.game()) + 1:]
 
 
 class Dataset18xx:
@@ -60,11 +81,13 @@ class Dataset18xx:
 
         Returns:
             The corresponding dataset.
+
+        Raises:
+            ValueError: If the root name does not start with a known game.
         """
-        db = root.parent
-        game = trx.Games.argparse(f'G{root.stem[:4]}')
-        conf = config.DatasetConfig.from_db(root.stem)
-        return Dataset18xx(db, game, conf)
+        game, suffix = _split_root_name(root.name)
+        conf = config.DatasetConfig.from_db(suffix)
+        return Dataset18xx(root.parent, game, conf)
 
     def _create_root(self) -> Path:
         # Create the root of the dataset.
@@ -72,10 +95,6 @@ class Dataset18xx:
         if not root.exists():
             raise IOError(f'Dataset does not exist: {root}')
         return root
-
-    def _invoke_parser(self, file: Path) -> None:
-        # Invoke the parser in a thread-safe manner.
-        trx.TranscriptParser(file, self.game.select()).parse()
 
     def _create_context(self) -> None:
         # Create the context if it does not exist.
@@ -114,7 +133,8 @@ class Dataset18xx:
             file_list = self._raw
         else:
             file_list = self._outdated_transcripts()
-        runner = pooling.PoolRunner(self._invoke_parser, file_list)
+        parse = functools.partial(_parse_transcript, game=self.game)
+        runner = pooling.PoolRunner(parse, file_list)
         runner.run()
         if rebuild:
             context = context_manager.create_context(self._raw)
@@ -170,9 +190,16 @@ class Dataset18xx:
 
         Returns:
             The new dataset instance.
+
+        Raises:
+            AttributeError: If this dataset is not the full dataset.
+            ValueError: If the config of the subset has no filters.
+            FileExistsError: If the subset already exists.
         """
-        if not isinstance(self.conf, config.DefaultDatasetConfig):
+        if not self.conf.is_default():
             raise AttributeError('Can only filter default dataset')
+        if conf.is_default():
+            raise ValueError('Subset config needs at least one filter')
         self._create_context()
         raw_transcripts = self._ctx_manager.filter_context(conf)
         target = local.create_root(self.db, self.game.game(), conf.suffix())
