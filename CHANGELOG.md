@@ -28,6 +28,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Documentation requirements: the documentation tools are pinned to the
   versions in `poetry.lock`, and the runtime dependencies are included from
   `requirements.txt` instead of being repeated (#18).
+- `context.csv` stores the paths `raw`, `meta_path` and `result_path`
+  relative to the dataset root, so a dataset can be moved or copied to
+  another machine. `Dataset18xx.context()` still returns absolute paths, and
+  context files with absolute paths are still read. Tools that read
+  `context.csv` directly must resolve the paths against its folder (#3).
 
 ### Removed
 
