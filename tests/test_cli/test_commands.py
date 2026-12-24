@@ -53,7 +53,7 @@ class TestCommands(unittest.TestCase):
         result = self.invoke('inspect', '-g', 'G1830')
         snapshot = json.loads(result.stdout)
         self.assertEqual(20, snapshot['size'])
-        self.assertEqual(14, snapshot['valid'])
+        self.assertEqual(15, snapshot['valid'])
         self.assertIn('debug', snapshot)
         self.assertTrue(self.db.joinpath('1830', 'metadata.json').exists())
 

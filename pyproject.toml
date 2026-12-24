@@ -9,7 +9,7 @@ readme = "README.md"
 python = "^3.11"
 tqdm = "^4.67.1"
 click = "^8.3.0"
-transcripts18xx = {git = "https://git@github.com/codePascal/transcripts18xx.git"}
+transcripts18xx = {git = "https://github.com/codePascal/transcripts18xx.git", tag = "v4.1.0"}
 requests = "^2.32.5"
 
 [tool.poetry.group.dev.dependencies]

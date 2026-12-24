@@ -43,8 +43,8 @@ jobs:
         poetry env use "$(which python)"
         poetry install
     - name: Install pandas 3
-      # The locked transcripts18xx still declares pandas<3 (#30); pip warns
-      # about the conflict but installs pandas 3, which the tests then use.
+      # Replaces the locked pandas 2 with the newest pandas 3, which
+      # transcripts18xx supports since 4.1.0.
       if: matrix.pandas == '3'
       run: poetry run pip install "pandas>=3,<4"
     - name: Show versions
@@ -90,7 +90,7 @@ jobs:
       run: python -m pip wheel --no-deps . -w dist
     - name: Install it in a clean environment
       # Installs the dependencies as a user gets them, i.e. transcripts18xx
-      # from its default branch, not the locked commit (#4).
+      # from its pinned tag and the newest allowed versions of the others.
       run: |
         python -m venv "$RUNNER_TEMP/venv"
         "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl

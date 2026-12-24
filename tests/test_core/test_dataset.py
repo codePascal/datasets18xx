@@ -39,7 +39,7 @@ class TestDataset(unittest.TestCase):
         n_files_make = self.count_files_in_dataset(self.ds)
         self.assertEqual(20, n_files_make['.txt'])
         self.assertEqual(20, n_files_make['.json'])
-        self.assertEqual(18, n_files_make['.csv'])
+        self.assertEqual(19, n_files_make['.csv'])
 
     def test_context(self):
         self.ds.make()
@@ -49,17 +49,20 @@ class TestDataset(unittest.TestCase):
         self.assertEqual(20, df.shape[0])
 
         df2 = self.ds.context(valid_only=True)
-        self.assertEqual(14, df2.shape[0])
+        self.assertEqual(15, df2.shape[0])
+        # A player name of this game contains `player1`; transcripts18xx
+        # before 4.1.0 failed to anonymize and parse it.
+        self.assertIn(179489, df2.game_id.tolist())
 
     def test_inspect(self):
         self.ds.make()
         snapshot = self.ds.inspect()
         self.assertEqual(20, snapshot['size'])
-        self.assertEqual(14, snapshot['valid'])
-        self.assertEqual({4: 6, 3: 3, 6: 2, 5: 2, 2: 1},
+        self.assertEqual(15, snapshot['valid'])
+        self.assertEqual({4: 6, 3: 3, 6: 2, 5: 3, 2: 1},
                          snapshot['num_players'])
         self.assertEqual(7, snapshot['game_endings']['BankBroke'])
-        self.assertEqual(5, snapshot['game_endings']['PlayerGoesBankrupt'])
+        self.assertEqual(6, snapshot['game_endings']['PlayerGoesBankrupt'])
         self.assertEqual(2, snapshot['game_endings']['GameEndedManually'])
         self.assertTrue('unprocessed_lines' in snapshot['debug'])
         self.assertTrue('parse_errors' in snapshot['debug'])
