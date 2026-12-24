@@ -60,6 +60,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Removed
 
+- `scripts/cli.py`, a duplicate of the `dsx` command (#22).
+
 ### Fixed
 
 - The progress bar of `make` counts finished transcripts in any order, so a
