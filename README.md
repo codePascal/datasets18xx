@@ -57,7 +57,8 @@ dsx --help
 ```
 
 Database is available from [records18xx](https://github.com/codePascal/records18xx)
-and can be installed on the local disk using `dsx download-db`.
+and can be installed on the local disk using `dsx download-db`, which downloads
+the latest [release](https://github.com/codePascal/records18xx/releases).
 
 Quick references
 ----------------

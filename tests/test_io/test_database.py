@@ -107,6 +107,16 @@ class TestExtract(unittest.TestCase):
             self.assert_nothing_outside()
 
 
+class TestCreateUrl(unittest.TestCase):
+
+    def test_latest_release(self):
+        self.assertEqual(
+            'https://github.com/codePascal/records18xx'
+            '/releases/latest/download/database.tar.gz',
+            database.create_url()
+        )
+
+
 class TestDownload(unittest.TestCase):
 
     def setUp(self) -> None:

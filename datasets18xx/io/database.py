@@ -46,14 +46,17 @@ def default_database() -> Path:
 def create_url() -> str:
     """Creates the URL to download database.
 
+    The database is published as an asset of each records18xx release, the
+    URL always points to the latest one.
+
     Returns:
-        The url to the database located in records18xx package.
+        The url to the database of the latest records18xx release.
     """
     domain = 'github.com'
     user = 'codePascal'
     repo = 'records18xx'
     file = 'database.tar.gz'
-    return f'https://{domain}/{user}/{repo}/raw/main/{file}'
+    return f'https://{domain}/{user}/{repo}/releases/latest/download/{file}'
 
 
 def download(url: str, file: Path, timeout=TIMEOUT) -> Path:
