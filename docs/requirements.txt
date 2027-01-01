@@ -1,9 +1,9 @@
 # Documentation tools, pinned to the versions in poetry.lock.
-sphinx==8.2.3
-sphinx-autodoc-typehints==3.5.2
-furo==2024.8.6
-myst-parser==4.0.1
-sphinx-new-tab-link==0.8.1
+sphinx==9.0.4
+sphinx-autodoc-typehints==3.6.1
+furo==2025.12.19
+myst-parser==5.2.1
+sphinx-new-tab-link==0.8.4
 sphinx-multiversion==0.2.4
 # Runtime dependencies of datasets18xx, needed by autodoc to import the
 # package. Kept in one place: requirements.txt is exported from poetry.lock.
